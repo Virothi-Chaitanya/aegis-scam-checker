@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080f17">
+  <meta name="description" content="Check messages, web links and QR codes for signs of scams, directly in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>AEGIS • Scam checker</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" href="./shield.svg">
+  <script src="./vendor/jsQR.js" defer></script>
+  <script src="./analyze.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a href="#top" class="brand"><img width="34" height="38" src="./shield.svg" alt="">AEGIS</a>
+      <nav aria-label="Main"><a href="#scanner">Checker</a><a href="#help">Recovery guide</a></nav>
+      <button id="privacy" class="privacy"><span class="dot"></span> On-device checks</button>
+    </div>
+  </header>
+  <main class="wrap" id="top">
+    <section class="hero">
+      <div class="intro">
+        <div class="kicker">Personal security / Scam checker</div>
+        <h1>Check before <span>you trust.</span></h1>
+        <p>Spot warning signs in messages, links and QR codes. Get a clear explanation and a next step.</p>
+      </div>
+      <svg class="radar" viewBox="0 0 390 240" aria-hidden="true">
+        <defs>
+          <pattern id="grid" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#458897" opacity=".48"/></pattern>
+          <radialGradient id="glow"><stop stop-color="#177875" stop-opacity=".55"/><stop offset="1" stop-color="#092028" stop-opacity="0"/></radialGradient>
+          <linearGradient id="scan"><stop stop-color="#50eccc" stop-opacity="0"/><stop offset="1" stop-color="#50eccc" stop-opacity=".33"/></linearGradient>
+        </defs>
+        <ellipse cx="208" cy="120" rx="182" ry="125" fill="url(#glow)"/>
+        <path fill="url(#grid)" d="M12 36h359v173H12z"/>
+        <g transform="translate(207 120)" stroke="#276264" fill="none">
+          <circle r="110" stroke-dasharray="2 6"/><circle r="99"/><circle r="74"/><circle r="50"/>
+          <path d="M-136 0h272M0-115v230M-70-70L70 70M-70 70L70-70" opacity=".55"/>
+          <path d="M0 0V-99A99 99 0 0 1 91-39Z" fill="url(#scan)" stroke="none"/>
+          <path d="M0 0L91-39" stroke="#64ecd2"/>
+          <g fill="#75f5df" stroke="#183f42" stroke-width="5"><circle cx="64" cy="-43" r="6"/><circle cx="-58" cy="34" r="6"/><circle cx="34" cy="75" r="5"/></g>
+          <path d="M-44-44L-64-64H-135M50 39L71 60H140" stroke="#42918d"/>
+          <path stroke="#71ebcf" d="M-135-64h24m227 124h24"/>
+        </g>
+        <image href="./shield.svg" x="172" y="80" width="70" height="80"/>
+      </svg>
+    </section>
+    <div class="columns">
+      <section class="panel" id="scanner" aria-label="Scam checker">
+        <div class="tabs" role="group" aria-label="What to check">
+          <button data-mode="message" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v12H9l-6 4V5Z M7 9h10M7 13h6"/></svg>Message</button>
+          <button data-mode="link" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 14l4-4m-6 1-3 3a4 4 0 0 0 5 6l4-4m2-3 3-3a4.25 4.25 0 0 0-6-6l-3 3"/></svg>Link</button>
+          <button data-mode="qr" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zm12 0h3v3h3m-6 3h2m4-7v1"/></svg>QR code</button>
+        </div>
+        <div class="body">
+          <div class="row"><h2 id="title">Check a message</h2><button class="text" id="clear">Clear</button></div>
+          <div id="entry">
+            <label for="message" id="prompt">Paste an email, text or chat message in English.</label>
+            <div class="field">
+              <textarea id="message" rows="5" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" placeholder="Paste a suspicious message here…" aria-describedby="counter"></textarea>
+              <div class="row meta"><span>Leave out passwords and codes.</span><span id="counter">0 / 10,000</span></div>
+            </div>
+            <div class="examples"><span>Try a sample</span><button id="scam">Bank alert</button><button id="safe">Coffee plans</button></div>
+          </div>
+          <div id="upload" hidden>
+            <p>Read a QR code without opening its destination. Choose one clear, cropped image.</p>
+            <label class="file">PNG, JPEG or WebP · up to 8 MB<input type="file" accept="image/png,image/jpeg,image/webp" id="file"></label>
+            <p id="decoded" hidden dir="auto"></p>
+          </div>
+          <button class="primary" id="analyze"><span>Check message</span><span aria-hidden="true">→</span></button>
+          <div id="error" role="alert"></div>
+          <section id="result" hidden tabindex="-1" aria-label="Check result" aria-live="polite"></section>
+        </div>
+      </section>
+      <aside id="help" class="panel guide">
+        <div class="kicker">Recovery guide</div>
+        <h2>Already responded?</h2>
+        <p>Choose what happened to see what to do next.</p>
+        <details><summary>I clicked a link</summary><p>Close the page. If anything downloaded, update your security software and scan your device. If you signed in, follow the account steps below.</p></details>
+        <details><summary>I shared a password or code</summary><p>Open the official app on a trusted device. Change the affected password and any reused copies. Review recent activity, end unfamiliar sessions and turn on two-step verification. Contact support if you’re locked out.</p></details>
+        <details><summary>I sent money</summary><p>Contact your bank or payment provider immediately through its official app or the number on your card. Report the scam and ask whether the payment can be reversed. Keep the receipt and messages.</p></details>
+        <a class="source" href="https://consumer.ftc.gov/articles/what-do-if-you-were-scammed" target="_blank" rel="noreferrer">FTC recovery advice ↗</a>
+      </aside>
+    </div>
+    <footer><span>AEGIS &nbsp; / &nbsp; English pattern checks</span><span id="count">0 checks this session</span></footer>
+  </main>
+  <dialog id="privacyInfo" aria-labelledby="privacyHeading">
+    <h2 id="privacyHeading">What stays on your device?</h2>
+    <p>AEGIS reads the text or image you select in this tab. It does not upload your input, open submitted links or save a scan history. Clear removes the current input and results.</p>
+    <p>Loading this page contacts the site host. Following the FTC link takes you to another website. The checker uses local rules and cannot verify senders, site reputation or safety.</p>
+    <button id="close" class="primary">Got it</button>
+  </dialog>
+</body>
+</html>

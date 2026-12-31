@@ -1,0 +1,7 @@
+work
+outputs
+tests
+.git
+node_modules
+.env*
+*.log
